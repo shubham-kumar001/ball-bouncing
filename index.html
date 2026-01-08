@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Balls Pro | Advanced Particle Simulation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Professional Color Palette */
+            --primary-bg: #0a192f;
+            --secondary-bg: #112240;
+            --accent-blue: #64ffda;
+            --accent-pink: #f72585;
+            --accent-purple: #7209b7;
+            --accent-yellow: #ffd166;
+            --accent-teal: #06d6a0;
+            --text-primary: #e6f1ff;
+            --text-secondary: #8892b0;
+            --panel-bg: rgba(17, 34, 64, 0.9);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            
+            /* Ball Colors */
+            --ball-1: #64ffda;
+            --ball-2: #f72585;
+            --ball-3: #7209b7;
+            --ball-4: #ffd166;
+            --ball-5: #06d6a0;
+            --ball-6: #4361ee;
+            --ball-7: #ff5400;
+            --ball-8: #8338ec;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, #020c1b 100%);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* Background Particles */
+        .particles-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite linear;
+        }
+        
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(10, 25, 47, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            color: var(--accent-blue);
+            font-size: 24px;
+            animation: pulse 2s infinite;
+        }
+        
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 0.5px;
+        }
+        
+        .logo-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            height: 100vh;
+            padding-top: 80px;
+        }
+        
+        /* Simulation Area */
+        .simulation-area {
+            position: relative;
+            overflow: hidden;
+            border-right: 1px solid rgba(100, 255, 218, 0.1);
+        }
+        
+        .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            height: 90%;
+            border: 2px solid rgba(100, 255, 218, 0.3);
+            border-radius: 20px;
+            background: rgba(10, 25, 47, 0.3);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Balls */
+        .ball {
+            position: absolute;
+            border-radius: 50%;
+            box-shadow: 
+                0 10px 20px rgba(0, 0, 0, 0.3),
+                inset 0 -5px 15px rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: rgba(0, 0, 0, 0.8);
+            user-select: none;
+            transition: box-shadow 0.3s;
+        }
+        
+        .ball:hover {
+            box-shadow: 
+                0 15px 30px rgba(0, 0, 0, 0.4),
+                inset 0 -8px 20px rgba(255, 255, 255, 0.2);
+        }
+        
+        .ball-label {
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+        }
+        
+        .ball-glow {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(10px);
+            opacity: 0.5;
+        }
+        
+        .trail {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+        }
+        
+        /* Control Panel */
+        .control-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .panel-section {
+            background: rgba(10, 25, 47, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--accent-blue);
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        /* Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .control-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .control-value {
+            color: var(--accent-blue);
+            font-family: monospace;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slider {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            background: rgba(100, 255, 218, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.5);
+        }
+        
+        /* Buttons */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--text-primary);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            flex: 1;
+            justify-content: center;
+            min-width: 120px;
+        }
+        
+        .btn:hover {
+            background: rgba(100, 255, 218, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .btn.active {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-teal));
+            color: var(--primary-bg);
+            box-shadow: 0 5px 15px rgba(100, 255, 218, 0.3);
+        }
+        
+        .btn-danger {
+            background: rgba(247, 37, 133, 0.1);
+        }
+        
+        .btn-danger:hover {
+            background: rgba(247, 37, 133, 0.2);
+        }
+        
+        .btn-danger.active {
+            background: linear-gradient(135deg, var(--accent-pink), #ff006e);
+            color: white;
+        }
+        
+        /* Stats Panel */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: rgba(100, 255, 218, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 3px solid var(--accent-blue);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-family: monospace;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+        
+        /* Ball Properties */
+        .ball-properties {
+            margin-top: 10px;
+        }
+        
+        .property-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.05);
+        }
+        
+        .property-name {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .property-value {
+            color: var(--text-primary);
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        /* Color Indicator */
+        .color-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 40px;
+            background: rgba(10, 25, 47, 0.9);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-secondary);
+            z-index: 100;
+        }
+        
+        .status-indicators {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-teal);
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.warning {
+            background: var(--accent-yellow);
+        }
+        
+        .status-dot.danger {
+            background: var(--accent-pink);
+        }
+        
+        /* Physics Visualizations */
+        .velocity-vector {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .collision-indicator {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, var(--accent-yellow) 0%, transparent 70%);
+            opacity: 0;
+        }
+        
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-1000px) rotate(720deg); }
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+        
+        @keyframes trail-fade {
+            0% { opacity: 0.5; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-panel {
+                position: fixed;
+                top: 80px;
+                right: -100%;
+                width: 100%;
+                height: calc(100vh - 130px);
+                transition: right 0.3s;
+                z-index: 50;
+            }
+            
+            .control-panel.active {
+                right: 0;
+            }
+            
+            .panel-toggle {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+            
+            .footer {
+                padding: 10px 20px;
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Scrollbar */
+        .control-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .control-panel::-webkit-scrollbar-track {
+            background: rgba(100, 255, 218, 0.05);
+            border-radius: 4px;
+        }
+        
+        .control-panel::-webkit-scrollbar-thumb {
+            background: var(--accent-blue);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Particles -->
+    <div class="particles-bg" id="particles-bg"></div>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-atom"></i>
+            </div>
+            <div>
+                <div class="logo-text">PHYSICS BALLS PRO</div>
+                <div class="logo-subtitle">ADVANCED PARTICLE SIMULATION</div>
+            </div>
+        </div>
+        
+        <div class="header-controls">
+            <button class="btn" id="panel-toggle">
+                <i class="fas fa-sliders-h"></i> Controls
+            </button>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Simulation Area -->
+        <div class="simulation-area">
+            <div class="container" id="simulation-container">
+                <!-- Balls will be generated here -->
+            </div>
+        </div>
+        
+        <!-- Control Panel -->
+        <div class="control-panel" id="control-panel">
+            <!-- Simulation Controls -->
+            <div class="panel-section">
+                <h3 class="section-title">
+                    <i class="fas fa-cogs"></i> Simulation Controls
+                </h3>
+                
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Ball Count</span>
+                            <span class="control-value" id="ball-count-value">8</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" min="1" max="20" value="8" class="slider" id="ball-count-slider">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Gravity</span>
+                            <span class="control-value" id="gravity-value">0.5</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" min="0" max="2" step="0.1" value="0.5" class="slider" id="gravity-slider">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Elasticity</span>
+                            <span class="control-value" id="elasticity-value">0.8</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" min="0.1" max="1" step="0.1" value="0.8" class="slider" id="elasticity-slider">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Friction</span>
+                            <span class="control-value" id="friction-value">0.98</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" min="0.9" max="1" step="0.01" value="0.98" class="slider" id="friction-slider">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Speed</span>
+                            <span class="control-value" id="speed-value">1.0x</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" min="0.1" max="3" step="0.1" value="1.0" class="slider" id="speed-slider">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Trail Length</span>
+                            <span class="control-value" id="trail-value">10</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" min="0" max="30" value="10" class="slider" id="trail-slider">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn active" id="play-btn">
+                        <i class="fas fa-play"></i> Play
+                    </button>
+                    <button class="btn" id="pause-btn">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="btn" id="reset-btn">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                    <button class="btn btn-danger" id="clear-btn">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Visualization Settings -->
+            <div class="panel-section">
+                <h3 class="section-title">
+                    <i class="fas fa-eye"></i> Visualization
+                </h3>
+                
+                <div class="button-group">
+                    <button class="btn active" id="trails-toggle">
+                        <i class="fas fa-wave-square"></i> Trails
+                    </button>
+                    <button class="btn" id="vectors-toggle">
+                        <i class="fas fa-arrow-right"></i> Vectors
+                    </button>
+                    <button class="btn" id="glow-toggle">
+                        <i class="fas fa-sun"></i> Glow
+                    </button>
+                    <button class="btn" id="collision-toggle">
+                        <i class="fas fa-burst"></i> Collisions
+                    </button>
+                </div>
+                
+                <div class="controls-grid" style="margin-top: 20px;">
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Ball Size</span>
+                            <span class="control-value" id="size-value">40</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" min="20" max="80" value="40" class="slider" id="size-slider">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Background Opacity</span>
+                            <span class="control-value" id="opacity-value">0.3</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" min="0" max="1" step="0.1" value="0.3" class="slider" id="opacity-slider">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="panel-section">
+                <h3 class="section-title">
+                    <i class="fas fa-chart-bar"></i> Real-time Statistics
+                </h3>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="fps-counter">60</div>
+                        <div class="stat-label">FPS</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-value" id="collision-counter">0</div>
+                        <div class="stat-label">Collisions</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-value" id="energy-counter">100%</div>
+                        <div class="stat-label">Energy</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-value" id="velocity-counter">0.0</div>
+                        <div class="stat-label">Avg Velocity</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ball Properties -->
+            <div class="panel-section">
+                <h3 class="section-title">
+                    <i class="fas fa-basketball-ball"></i> Selected Ball
+                </h3>
+                
+                <div id="ball-properties">
+                    <div class="property-row">
+                        <span class="property-name">Ball ID</span>
+                        <span class="property-value" id="selected-id">None</span>
+                    </div>
+                    <div class="property-row">
+                        <span class="property-name">Velocity</span>
+                        <span class="property-value" id="selected-velocity">0, 0</span>
+                    </div>
+                    <div class="property-row">
+                        <span class="property-name">Position</span>
+                        <span class="property-value" id="selected-position">0, 0</span>
+                    </div>
+                    <div class="property-row">
+                        <span class="property-name">Mass</span>
+                        <span class="property-value" id="selected-mass">1.0</span>
+                    </div>
+                    <div class="property-row">
+                        <span class="property-name">Color</span>
+                        <span class="property-value">
+                            <span class="color-indicator" id="selected-color"></span>
+                            <span id="selected-color-name">None</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="status-indicators">
+            <div class="status-item">
+                <div class="status-dot"></div>
+                <span>Physics Engine: Active</span>
+            </div>
+            <div class="status-item">
+                <div class="status-dot warning"></div>
+                <span>Collisions: Enabled</span>
+            </div>
+            <div class="status-item">
+                <div class="status-dot"></div>
+                <span>Gravity: 0.5g</span>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            Physics Balls Pro v2.1 | Advanced Particle Simulation System
+        </div>
+    </footer>
+
+    <script>
+        // Physics Simulation Engine
+        class PhysicsEngine {
+            constructor() {
+                this.gravity = 0.5;
+                this.elasticity = 0.8;
+                this.friction = 0.98;
+                this.simulationSpeed = 1.0;
+                this.isRunning = true;
+                this.collisions = 0;
+                this.totalEnergy = 0;
+                this.selectedBall = null;
+                
+                this.balls = [];
+                this.container = {
+                    x: 0,
+                    y: 0,
+                    width: 0,
+                    height: 0,
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    bottom: 0
+                };
+                
+                this.settings = {
+                    showTrails: true,
+                    showVectors: false,
+                    showGlow: true,
+                    showCollisions: true,
+                    trailLength: 10,
+                    ballSize: 40,
+                    bgOpacity: 0.3
+                };
+                
+                this.colors = [
+                    'var(--ball-1)',
+                    'var(--ball-2)',
+                    'var(--ball-3)',
+                    'var(--ball-4)',
+                    'var(--ball-5)',
+                    'var(--ball-6)',
+                    'var(--ball-7)',
+                    'var(--ball-8)'
+                ];
+                
+                this.colorNames = [
+                    'Quantum Teal',
+                    'Neon Pink',
+                    'Deep Purple',
+                    'Solar Yellow',
+                    'Emerald Green',
+                    'Electric Blue',
+                    'Lava Orange',
+                    'Violet Pulse'
+                ];
+            }
+            
+            init() {
+                this.calculateContainerBounds();
+                this.createBalls(8);
+                this.setupEventListeners();
+                this.animate();
+                this.createBackgroundParticles();
+            }
+            
+            calculateContainerBounds() {
+                const container = document.getElementById('simulation-container');
+                const rect = container.getBoundingClientRect();
+                
+                this.container = {
+                    x: rect.left,
+                    y: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                    left: 0,
+                    right: rect.width,
+                    top: 0,
+                    bottom: rect.height
+                };
+            }
+            
+            createBalls(count) {
+                this.balls = [];
+                const container = document.getElementById('simulation-container');
+                container.innerHTML = '';
+                
+                for (let i = 0; i < count; i++) {
+                    const size = this.settings.ballSize;
+                    const x = size + Math.random() * (this.container.width - size * 2);
+                    const y = size + Math.random() * (this.container.height - size * 2);
+                    
+                    // Random velocity between -5 and 5
+                    const vx = (Math.random() - 0.5) * 10;
+                    const vy = (Math.random() - 0.5) * 10;
+                    
+                    // Random mass between 0.5 and 2
+                    const mass = 0.5 + Math.random() * 1.5;
+                    
+                    const ball = {
+                        id: i,
+                        x: x,
+                        y: y,
+                        vx: vx,
+                        vy: vy,
+                        radius: size / 2,
+                        mass: mass,
+                        color: this.colors[i % this.colors.length],
+                        colorName: this.colorNames[i % this.colorNames.length],
+                        element: null,
+                        glow: null,
+                        trails: [],
+                        trailHistory: []
+                    };
+                    
+                    this.balls.push(ball);
+                    this.createBallElement(ball);
+                }
+                
+                this.updateStatistics();
+            }
+            
+            createBallElement(ball) {
+                const container = document.getElementById('simulation-container');
+                
+                // Create ball element
+                const ballElement = document.createElement('div');
+                ballElement.className = 'ball';
+                ballElement.id = `ball-${ball.id}`;
+                ballElement.style.width = `${ball.radius * 2}px`;
+                ballElement.style.height = `${ball.radius * 2}px`;
+                ballElement.style.backgroundColor = ball.color;
+                ballElement.style.left = `${ball.x - ball.radius}px`;
+                ballElement.style.top = `${ball.y - ball.radius}px`;
+                
+                // Add label
+                const label = document.createElement('div');
+                label.className = 'ball-label';
+                label.textContent = `B${ball.id + 1}`;
+                ballElement.appendChild(label);
+                
+                // Create glow effect
+                const glow = document.createElement('div');
+                glow.className = 'ball-glow';
+                glow.style.width = `${ball.radius * 2.5}px`;
+                glow.style.height = `${ball.radius * 2.5}px`;
+                glow.style.backgroundColor = ball.color;
+                glow.style.left = `${ball.x - ball.radius * 1.25}px`;
+                glow.style.top = `${ball.y - ball.radius * 1.25}px`;
+                
+                ball.element = ballElement;
+                ball.glow = glow;
+                
+                container.appendChild(glow);
+                container.appendChild(ballElement);
+                
+                // Add click event
+                ballElement.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.selectBall(ball);
+                });
+            }
+            
+            createBackgroundParticles() {
+                const container = document.getElementById('particles-bg');
+                const particleCount = 50;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    const size = Math.random() * 100 + 50;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    particle.style.left = `${Math.random() * 100}%`;
+                    particle.style.top = `${Math.random() * 100}%`;
+                    
+                    particle.style.opacity = Math.random() * 0.05 + 0.02;
+                    particle.style.animationDuration = `${Math.random() * 30 + 20}s`;
+                    particle.style.animationDelay = `${Math.random() * 5}s`;
+                    
+                    container.appendChild(particle);
+                }
+            }
+            
+            selectBall(ball) {
+                if (this.selectedBall) {
+                    this.selectedBall.element.style.boxShadow = '';
+                }
+                
+                this.selectedBall = ball;
+                ball.element.style.boxShadow = 
+                    '0 0 30px currentColor, 0 0 60px rgba(255, 255, 255, 0.5), inset 0 -10px 30px rgba(255, 255, 255, 0.3)';
+                
+                this.updateBallProperties(ball);
+            }
+            
+            updateBallProperties(ball) {
+                document.getElementById('selected-id').textContent = `B${ball.id + 1}`;
+                document.getElementById('selected-velocity').textContent = 
+                    `${ball.vx.toFixed(2)}, ${ball.vy.toFixed(2)}`;
+                document.getElementById('selected-position').textContent = 
+                    `${Math.round(ball.x)}, ${Math.round(ball.y)}`;
+                document.getElementById('selected-mass').textContent = ball.mass.toFixed(2);
+                document.getElementById('selected-color').style.backgroundColor = ball.color;
+                document.getElementById('selected-color-name').textContent = ball.colorName;
+            }
+            
+            update() {
+                if (!this.isRunning) return;
+                
+                const deltaTime = 0.016 * this.simulationSpeed; // Approximate 60 FPS
+                
+                // Update each ball
+                this.balls.forEach(ball => {
+                    // Apply gravity
+                    ball.vy += this.gravity;
+                    
+                    // Apply friction
+                    ball.vx *= this.friction;
+                    ball.vy *= this.friction;
+                    
+                    // Update position
+                    ball.x += ball.vx * deltaTime;
+                    ball.y += ball.vy * deltaTime;
+                    
+                    // Store trail position
+                    if (this.settings.showTrails) {
+                        ball.trailHistory.push({ x: ball.x, y: ball.y });
+                        if (ball.trailHistory.length > this.settings.trailLength) {
+                            ball.trailHistory.shift();
+                        }
+                    }
+                    
+                    // Check wall collisions
+                    this.checkWallCollision(ball);
+                    
+                    // Update element position
+                    ball.element.style.left = `${ball.x - ball.radius}px`;
+                    ball.element.style.top = `${ball.y - ball.radius}px`;
+                    
+                    // Update glow position
+                    ball.glow.style.left = `${ball.x - ball.radius * 1.25}px`;
+                    ball.glow.style.top = `${ball.y - ball.radius * 1.25}px`;
+                    
+                    // Update glow visibility
+                    ball.glow.style.opacity = this.settings.showGlow ? '0.5' : '0';
+                });
+                
+                // Check ball-to-ball collisions
+                this.checkBallCollisions();
+                
+                // Update trails
+                if (this.settings.showTrails) {
+                    this.updateTrails();
+                }
+                
+                // Update vectors
+                if (this.settings.showVectors) {
+                    this.updateVectors();
+                }
+                
+                // Update statistics
+                this.updateStatistics();
+            }
+            
+            checkWallCollision(ball) {
+                let collision = false;
+                
+                // Left wall
+                if (ball.x - ball.radius < this.container.left) {
+                    ball.x = this.container.left + ball.radius;
+                    ball.vx = Math.abs(ball.vx) * this.elasticity;
+                    collision = true;
+                }
+                // Right wall
+                else if (ball.x + ball.radius > this.container.right) {
+                    ball.x = this.container.right - ball.radius;
+                    ball.vx = -Math.abs(ball.vx) * this.elasticity;
+                    collision = true;
+                }
+                
+                // Top wall
+                if (ball.y - ball.radius < this.container.top) {
+                    ball.y = this.container.top + ball.radius;
+                    ball.vy = Math.abs(ball.vy) * this.elasticity;
+                    collision = true;
+                }
+                // Bottom wall
+                else if (ball.y + ball.radius > this.container.bottom) {
+                    ball.y = this.container.bottom - ball.radius;
+                    ball.vy = -Math.abs(ball.vy) * this.elasticity;
+                    if (Math.abs(ball.vy) < 0.5) ball.vy = 0;
+                    collision = true;
+                }
+                
+                if (collision && this.settings.showCollisions) {
+                    this.showCollisionEffect(ball.x, ball.y);
+                }
+            }
+            
+            checkBallCollisions() {
+                for (let i = 0; i < this.balls.length; i++) {
+                    for (let j = i + 1; j < this.balls.length; j++) {
+                        const ball1 = this.balls[i];
+                        const ball2 = this.balls[j];
+                        
+                        const dx = ball2.x - ball1.x;
+                        const dy = ball2.y - ball1.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < ball1.radius + ball2.radius) {
+                            this.resolveCollision(ball1, ball2);
+                            this.collisions++;
+                            
+                            if (this.settings.showCollisions) {
+                                const collisionX = (ball1.x + ball2.x) / 2;
+                                const collisionY = (ball1.y + ball2.y) / 2;
+                                this.showCollisionEffect(collisionX, collisionY);
+                            }
+                        }
+                    }
+                }
+            }
+            
+            resolveCollision(ball1, ball2) {
+                // Calculate collision angle
+                const dx = ball2.x - ball1.x;
+                const dy = ball2.y - ball1.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                // Normalize collision vector
+                const nx = dx / distance;
+                const ny = dy / distance;
+                
+                // Relative velocity
+                const dvx = ball2.vx - ball1.vx;
+                const dvy = ball2.vy - ball1.vy;
+                
+                // Relative velocity along collision normal
+                const speed = dvx * nx + dvy * ny;
+                
+                // Don't resolve if balls are moving apart
+                if (speed > 0) return;
+                
+                // Calculate impulse
+                const impulse = 2 * speed / (ball1.mass + ball2.mass);
+                
+                // Apply impulse
+                ball1.vx += impulse * ball2.mass * nx * this.elasticity;
+                ball1.vy += impulse * ball2.mass * ny * this.elasticity;
+                ball2.vx -= impulse * ball1.mass * nx * this.elasticity;
+                ball2.vy -= impulse * ball1.mass * ny * this.elasticity;
+                
+                // Move balls apart to prevent sticking
+                const overlap = (ball1.radius + ball2.radius - distance) / 2;
+                ball1.x -= overlap * nx;
+                ball1.y -= overlap * ny;
+                ball2.x += overlap * nx;
+                ball2.y += overlap * ny;
+            }
+            
+            showCollisionEffect(x, y) {
+                const container = document.getElementById('simulation-container');
+                const effect = document.createElement('div');
+                effect.className = 'collision-indicator';
+                effect.style.left = `${x}px`;
+                effect.style.top = `${y}px`;
+                effect.style.width = '50px';
+                effect.style.height = '50px';
+                
+                container.appendChild(effect);
+                
+                // Animate and remove
+                let size = 50;
+                const animate = () => {
+                    size += 10;
+                    effect.style.width = `${size}px`;
+                    effect.style.height = `${size}px`;
+                    effect.style.opacity = 1 - size / 200;
+                    
+                    if (size < 200) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        container.removeChild(effect);
+                    }
+                };
+                
+                animate();
+            }
+            
+            updateTrails() {
+                this.balls.forEach(ball => {
+                    // Remove old trails
+                    ball.trails.forEach(trail => {
+                        if (trail.parentNode) {
+                            trail.parentNode.removeChild(trail);
+                        }
+                    });
+                    ball.trails = [];
+                    
+                    // Create new trails
+                    const container = document.getElementById('simulation-container');
+                    ball.trailHistory.forEach((pos, index) => {
+                        const trail = document.createElement('div');
+                        trail.className = 'trail';
+                        
+                        const opacity = index / ball.trailHistory.length * 0.5;
+                        const size = ball.radius * (index / ball.trailHistory.length * 0.3 + 0.1);
+                        
+                        trail.style.width = `${size}px`;
+                        trail.style.height = `${size}px`;
+                        trail.style.left = `${pos.x - size / 2}px`;
+                        trail.style.top = `${pos.y - size / 2}px`;
+                        trail.style.backgroundColor = ball.color;
+                        trail.style.opacity = opacity;
+                        
+                        container.appendChild(trail);
+                        ball.trails.push(trail);
+                    });
+                });
+            }
+            
+            updateVectors() {
+                // Remove old vectors
+                const oldVectors = document.querySelectorAll('.velocity-vector');
+                oldVectors.forEach(vector => vector.remove());
+                
+                // Create new vectors
+                const container = document.getElementById('simulation-container');
+                this.balls.forEach(ball => {
+                    const vector = document.createElement('div');
+                    vector.className = 'velocity-vector';
+                    
+                    const length = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+                    const angle = Math.atan2(ball.vy, ball.vx);
+                    
+                    vector.style.width = `${length * 5}px`;
+                    vector.style.height = '2px';
+                    vector.style.left = `${ball.x}px`;
+                    vector.style.top = `${ball.y}px`;
+                    vector.style.transform = `rotate(${angle}rad)`;
+                    vector.style.backgroundColor = ball.color;
+                    vector.style.transformOrigin = 'left center';
+                    
+                    container.appendChild(vector);
+                });
+            }
+            
+            updateStatistics() {
+                // Calculate total energy (kinetic + potential)
+                let totalEnergy = 0;
+                let totalVelocity = 0;
+                
+                this.balls.forEach(ball => {
+                    const kinetic = 0.5 * ball.mass * (ball.vx * ball.vx + ball.vy * ball.vy);
+                    const potential = ball.mass * this.gravity * (this.container.bottom - ball.y);
+                    totalEnergy += kinetic + potential;
+                    totalVelocity += Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+                });
+                
+                // Update display
+                document.getElementById('collision-counter').textContent = this.collisions;
+                document.getElementById('energy-counter').textContent = `${Math.round(totalEnergy)}%`;
+                document.getElementById('velocity-counter').textContent = 
+                    `${(totalVelocity / this.balls.length).toFixed(1)}`;
+                
+                // Update selected ball if any
+                if (this.selectedBall) {
+                    this.updateBallProperties(this.selectedBall);
+                }
+            }
+            
+            animate() {
+                const updateFrame = () => {
+                    this.update();
+                    this.updateFPS();
+                    requestAnimationFrame(updateFrame);
+                };
+                
+                updateFrame();
+            }
+            
+            updateFPS() {
+                let fps = 60;
+                const now = performance.now();
+                
+                if (this.lastFrameTime) {
+                    const delta = now - this.lastFrameTime;
+                    fps = Math.round(1000 / delta);
+                }
+                
+                this.lastFrameTime = now;
+                document.getElementById('fps-counter').textContent = Math.min(fps, 60);
+            }
+            
+            setupEventListeners() {
+                // Control sliders
+                document.getElementById('ball-count-slider').addEventListener('input', (e) => {
+                    const value = parseInt(e.target.value);
+                    document.getElementById('ball-count-value').textContent = value;
+                    this.createBalls(value);
+                });
+                
+                document.getElementById('gravity-slider').addEventListener('input', (e) => {
+                    this.gravity = parseFloat(e.target.value);
+                    document.getElementById('gravity-value').textContent = this.gravity.toFixed(1);
+                    document.querySelector('.status-item:nth-child(3) span').textContent = 
+                        `Gravity: ${this.gravity.toFixed(1)}g`;
+                });
+                
+                document.getElementById('elasticity-slider').addEventListener('input', (e) => {
+                    this.elasticity = parseFloat(e.target.value);
+                    document.getElementById('elasticity-value').textContent = this.elasticity.toFixed(1);
+                });
+                
+                document.getElementById('friction-slider').addEventListener('input', (e) => {
+                    this.friction = parseFloat(e.target.value);
+                    document.getElementById('friction-value').textContent = this.friction.toFixed(2);
+                });
+                
+                document.getElementById('speed-slider').addEventListener('input', (e) => {
+                    this.simulationSpeed = parseFloat(e.target.value);
+                    document.getElementById('speed-value').textContent = `${this.simulationSpeed.toFixed(1)}x`;
+                });
+                
+                document.getElementById('trail-slider').addEventListener('input', (e) => {
+                    this.settings.trailLength = parseInt(e.target.value);
+                    document.getElementById('trail-value').textContent = this.settings.trailLength;
+                });
+                
+                document.getElementById('size-slider').addEventListener('input', (e) => {
+                    this.settings.ballSize = parseInt(e.target.value);
+                    document.getElementById('size-value').textContent = this.settings.ballSize;
+                    
+                    this.balls.forEach(ball => {
+                        ball.radius = this.settings.ballSize / 2;
+                        ball.element.style.width = `${this.settings.ballSize}px`;
+                        ball.element.style.height = `${this.settings.ballSize}px`;
+                        ball.glow.style.width = `${this.settings.ballSize * 1.25}px`;
+                        ball.glow.style.height = `${this.settings.ballSize * 1.25}px`;
+                    });
+                });
+                
+                document.getElementById('opacity-slider').addEventListener('input', (e) => {
+                    this.settings.bgOpacity = parseFloat(e.target.value);
+                    document.getElementById('opacity-value').textContent = this.settings.bgOpacity.toFixed(1);
+                    document.querySelector('.container').style.backgroundColor = 
+                        `rgba(10, 25, 47, ${this.settings.bgOpacity})`;
+                });
+                
+                // Control buttons
+                document.getElementById('play-btn').addEventListener('click', () => {
+                    this.isRunning = true;
+                    document.getElementById('play-btn').classList.add('active');
+                    document.getElementById('pause-btn').classList.remove('active');
+                });
+                
+                document.getElementById('pause-btn').addEventListener('click', () => {
+                    this.isRunning = false;
+                    document.getElementById('play-btn').classList.remove('active');
+                    document.getElementById('pause-btn').classList.add('active');
+                });
+                
+                document.getElementById('reset-btn').addEventListener('click', () => {
+                    this.createBalls(this.balls.length);
+                    this.collisions = 0;
+                    this.updateStatistics();
+                });
+                
+                document.getElementById('clear-btn').addEventListener('click', () => {
+                    this.balls = [];
+                    document.getElementById('simulation-container').innerHTML = '';
+                    this.selectedBall = null;
+                    this.updateBallProperties({
+                        id: 'None',
+                        vx: 0,
+                        vy: 0,
+                        x: 0,
+                        y: 0,
+                        mass: 0,
+                        color: 'transparent',
+                        colorName: 'None'
+                    });
+                });
+                
+                // Visualization toggles
+                document.getElementById('trails-toggle').addEventListener('click', (e) => {
+                    this.settings.showTrails = !this.settings.showTrails;
+                    e.target.classList.toggle('active');
+                    
+                    if (!this.settings.showTrails) {
+                        this.balls.forEach(ball => {
+                            ball.trails.forEach(trail => trail.remove());
+                            ball.trails = [];
+                        });
+                    }
+                });
+                
+                document.getElementById('vectors-toggle').addEventListener('click', (e) => {
+                    this.settings.showVectors = !this.settings.showVectors;
+                    e.target.classList.toggle('active');
+                    
+                    if (!this.settings.showVectors) {
+                        document.querySelectorAll('.velocity-vector').forEach(vector => vector.remove());
+                    }
+                });
+                
+                document.getElementById('glow-toggle').addEventListener('click', (e) => {
+                    this.settings.showGlow = !this.settings.showGlow;
+                    e.target.classList.toggle('active');
+                });
+                
+                document.getElementById('collision-toggle').addEventListener('click', (e) => {
+                    this.settings.showCollisions = !this.settings.showCollisions;
+                    e.target.classList.toggle('active');
+                });
+                
+                // Panel toggle for mobile
+                document.getElementById('panel-toggle').addEventListener('click', () => {
+                    document.getElementById('control-panel').classList.toggle('active');
+                });
+                
+                // Click container to deselect ball
+                document.getElementById('simulation-container').addEventListener('click', () => {
+                    if (this.selectedBall) {
+                        this.selectedBall.element.style.boxShadow = '';
+                        this.selectedBall = null;
+                        
+                        document.getElementById('selected-id').textContent = 'None';
+                        document.getElementById('selected-velocity').textContent = '0, 0';
+                        document.getElementById('selected-position').textContent = '0, 0';
+                        document.getElementById('selected-mass').textContent = '0.0';
+                        document.getElementById('selected-color').style.backgroundColor = 'transparent';
+                        document.getElementById('selected-color-name').textContent = 'None';
+                    }
+                });
+                
+                // Window resize
+                window.addEventListener('resize', () => {
+                    this.calculateContainerBounds();
+                });
+            }
+        }
+        
+        // Initialize the simulation
+        const physicsEngine = new PhysicsEngine();
+        document.addEventListener('DOMContentLoaded', () => {
+            physicsEngine.init();
+        });
+    </script>
+</body>
+</html>
